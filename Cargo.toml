@@ -58,7 +58,7 @@ png = "0.18.1"
 rand = "0.10.2"
 tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "io-util"] }
 axum = { version = "0.8.9", features = ["ws"] }
-rmcp = { version = "3.9.0", features = ["transport-streamable-http-server"] }
+rmcp = { version = "3.17.1", default-features = false, features = ["base64", "macros", "server", "skill-digest", "transport-streamable-http-server"] }
 tokio-util = "0.7.19"
 tower = { version = "0.5.3", features = ["util"] }
 prost = "0.14.4"
