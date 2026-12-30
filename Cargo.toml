@@ -38,12 +38,12 @@ license = "MPL-2.0"
 
 [workspace.dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.151"
+serde_json = "1.0.157"
 schemars = "1.2.2"
 sha2 = "0.11.0"
 hex = "0.4.3"
-thiserror = "2.0.20"
-rusqlite = { version = "0.40.2", features = ["bundled"] }
+thiserror = "2.0.21"
+rusqlite = { version = "0.41.1", features = ["bundled"] }
 yaml_serde = "0.10.7"
 tempfile = "3.27.0"
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
@@ -52,13 +52,13 @@ ureq = { version = "3.4.2", default-features = false, features = ["json", "rustl
 tungstenite = "0.30.0"
 tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
 futures-util = "0.3.34"
-url = "2.5.8"
+url = "2.5.9"
 base64 = "0.23.1"
 png = "0.18.1"
 rand = "0.10.2"
-tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "io-util"] }
+tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "io-util"] }
 axum = { version = "0.8.9", features = ["ws"] }
-rmcp = { version = "3.4.0", features = ["transport-streamable-http-server"] }
+rmcp = { version = "3.9.0", features = ["transport-streamable-http-server"] }
 tokio-util = "0.7.19"
 tower = { version = "0.5.3", features = ["util"] }
 prost = "0.14.4"
@@ -66,10 +66,10 @@ prost-types = "0.14.4"
 prost-build = "0.14.4"
 protoc-bin-vendored = "3.2.0"
 ed25519-dalek = "3.0.0"
-zeroize = "1.9.0"
+zeroize = "1.9.1"
 rcgen = { version = "0.14.10", features = ["x509-parser", "zeroize"] }
-rustls = { version = "0.23.43", default-features = false, features = ["std", "ring", "tls12"] }
-tokio-rustls = { version = "0.26.4", default-features = false, features = ["ring", "tls12"] }
+rustls = { version = "0.23.46", default-features = false, features = ["std", "ring", "tls12"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
 time = "0.3.55"
 regex = "1.12.2"
 encoding_rs = "0.8.35"
