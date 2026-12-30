@@ -165,7 +165,7 @@ impl DesktopInspector {
             let pid = unsafe { element.CurrentProcessId() }.ok();
             let id = unsafe { element.CurrentAutomationId() }
                 .ok()
-                .map(|v| v.to_string());
+                .map(|v| v.display().to_string());
             if pid == i32::try_from(process_id).ok() && id.as_deref() == Some(automation_id) {
                 return Ok(element);
             }
@@ -266,8 +266,10 @@ fn enqueue_children(
 }
 
 fn snapshot_element(element: &IUIAutomationElement) -> Result<ElementSnapshot, DesktopError> {
-    let name = unsafe { element.CurrentName()? }.to_string();
-    let automation_id = unsafe { element.CurrentAutomationId()? }.to_string();
+    let name = unsafe { element.CurrentName()? }.display().to_string();
+    let automation_id = unsafe { element.CurrentAutomationId()? }
+        .display()
+        .to_string();
     let process_id = unsafe { element.CurrentProcessId()? };
     let hwnd = unsafe { element.CurrentNativeWindowHandle()? };
     Ok(ElementSnapshot {
@@ -619,7 +621,9 @@ $b.Add_Click({$f.Text='Vor Clicked'}); $f.Controls.Add($t); $f.Controls.Add($b);
                 .unwrap()
         };
         assert_eq!(
-            unsafe { value_pattern.CurrentValue().unwrap() }.to_string(),
+            unsafe { value_pattern.CurrentValue().unwrap() }
+                .display()
+                .to_string(),
             "typed-vor"
         );
 
