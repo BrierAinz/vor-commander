@@ -2121,6 +2121,16 @@ mod tests {
         tenants.pair_device("org-b", device_id, ["ws-b"]).unwrap();
     }
 
+    // rmcp delivers handler errors inside a successful HTTP exchange.
+    fn assert_invalid_params(status: StatusCode, rpc: &Value, id: u64, message: &str) {
+        assert_eq!(status, StatusCode::OK, "{rpc}");
+        assert_eq!(rpc["jsonrpc"], "2.0");
+        assert_eq!(rpc["id"], id);
+        assert_eq!(rpc["error"]["code"], -32602, "{rpc}");
+        assert_eq!(rpc["error"]["message"], message);
+        assert!(rpc.get("result").is_none());
+    }
+
     fn modern_request(
         method: &str,
         name: Option<&str>,
@@ -2400,11 +2410,32 @@ mod tests {
         assert_eq!(value["authority_boundary"], "hosted_capacity_only");
     }
 
+    const TOOLS_LIST: &str = r#"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#;
+
+    #[tokio::test]
+    async fn mcp_enforces_four_mib_body_limit_without_content_length() {
+        let (store, token, _dir) = test_state();
+        let router = build_router(store, CancellationToken::new()).unwrap();
+        let limit = 4 * 1024 * 1024;
+        for (size, expected) in [
+            (limit, StatusCode::OK),
+            (limit + 1, StatusCode::PAYLOAD_TOO_LARGE),
+        ] {
+            // Pad valid JSON so a parse error cannot masquerade as a size limit.
+            let mut body = TOOLS_LIST.as_bytes().to_vec();
+            body.resize(size, b' ');
+            let mut request = modern_request("tools/list", None, "", Some(&token));
+            *request.body_mut() = Body::from(body);
+            let response = router.clone().oneshot(request).await.unwrap();
+            assert_eq!(response.status(), expected, "body length {size}");
+        }
+    }
+
     #[tokio::test]
     async fn mcp_tools_list_requires_grant_and_accepts_2026_stateless() {
         let (store, token, _dir) = test_state();
         let router = build_router(store, CancellationToken::new()).unwrap();
-        let list = r#"{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#;
+        let list = TOOLS_LIST;
 
         let unauthorized = modern_request("tools/list", None, list, None);
         let response = router.clone().oneshot(unauthorized).await.unwrap();
@@ -3186,7 +3217,15 @@ audit:
             .oneshot(missing_workspace_request)
             .await
             .unwrap();
-        assert_ne!(response.status(), StatusCode::OK);
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), 64 * 1024).await.unwrap();
+        let rpc: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_invalid_params(
+            status,
+            &rpc,
+            89,
+            "workspace_id is required for tenant-scoped MCP actions",
+        );
         let call = json!({
             "jsonrpc": "2.0",
             "id": 90,
@@ -3245,7 +3284,7 @@ audit:
             router.clone(), issued.token(), 901, "search_content",
             json!({"device_id":"device-e2e", "workspace_id":"ws-foreign", "root":data.path().to_string_lossy(), "query":"mcp-read-ok", "regex":false})
         ).await;
-        assert_ne!(foreign_status, StatusCode::OK);
+        assert_invalid_params(foreign_status, &foreign_rpc, 901, "tenant authority denied");
         assert!(!foreign_rpc.to_string().contains("mcp-read-ok"));
 
         let audit = fs::read_to_string(&audit_jsonl).unwrap();
@@ -4525,7 +4564,7 @@ audit:
             }),
         )
         .await;
-        assert_ne!(status, StatusCode::OK, "{rpc}");
+        assert_invalid_params(status, &rpc, 305, "tenant authority denied");
         assert_eq!(fs::read(&downgraded_target).unwrap(), b"before-downgrade");
         tenants
             .set_membership("org-e2e", "operator", TenantRole::Operator)
@@ -4609,7 +4648,7 @@ audit:
             }),
         )
         .await;
-        assert_ne!(status, StatusCode::OK, "{rpc}");
+        assert_invalid_params(status, &rpc, 307, "tenant authority denied");
         assert_eq!(fs::read(&revoked_device_target).unwrap(), b"before-device");
         tenants
             .pair_device("org-e2e", "device-e2e", ["ws-e2e", "ws-e2e-alt"])
