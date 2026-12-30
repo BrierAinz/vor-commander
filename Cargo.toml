@@ -43,11 +43,11 @@ schemars = "1.2.2"
 sha2 = "0.11.0"
 hex = "0.4.3"
 thiserror = "2.0.21"
-rusqlite = { version = "0.41.1", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 yaml_serde = "0.10.7"
 tempfile = "3.27.0"
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_Pipes", "Win32_System_Threading"] }
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Accessibility", "Win32_UI_WindowsAndMessaging"] }
 ureq = { version = "3.4.2", default-features = false, features = ["json", "rustls"] }
 tungstenite = "0.30.0"
 tokio-tungstenite = { version = "0.30.0", features = ["rustls-tls-webpki-roots"] }
@@ -58,7 +58,7 @@ png = "0.18.1"
 rand = "0.10.2"
 tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time", "io-util"] }
 axum = { version = "0.8.9", features = ["ws"] }
-rmcp = { version = "3.9.0", features = ["transport-streamable-http-server"] }
+rmcp = { version = "3.17.1", default-features = false, features = ["base64", "macros", "server", "skill-digest", "transport-streamable-http-server"] }
 tokio-util = "0.7.19"
 tower = { version = "0.5.3", features = ["util"] }
 prost = "0.14.4"

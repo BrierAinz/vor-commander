@@ -146,6 +146,16 @@ pub fn load_device_private_key(
     Ok(PrivateKeyDer::Pkcs8(key))
 }
 
+// Keep the workspace's existing TLS backend until all clients migrate together.
+fn tls_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    #[expect(
+        deprecated,
+        reason = "rustls 0.23.49 deprecates ring for lack of post-quantum support"
+    )]
+    let provider = rustls::crypto::ring::default_provider();
+    Arc::new(provider)
+}
+
 pub fn client_tls_config(
     ca_der: &[u8],
     device_cert_der: &[u8],
@@ -155,7 +165,9 @@ pub fn client_tls_config(
     roots
         .add(CertificateDer::from(ca_der.to_vec()))
         .map_err(|error| IdentityError::Tls(error.to_string()))?;
-    let config = ClientConfig::builder()
+    let config = ClientConfig::builder_with_provider(tls_provider())
+        .with_safe_default_protocol_versions()
+        .map_err(|error| IdentityError::Tls(error.to_string()))?
         .with_root_certificates(roots)
         .with_client_auth_cert(
             vec![CertificateDer::from(device_cert_der.to_vec())],
@@ -174,10 +186,14 @@ pub fn server_tls_config(
     client_roots
         .add(CertificateDer::from(ca_der.to_vec()))
         .map_err(|error| IdentityError::Tls(error.to_string()))?;
-    let verifier = WebPkiClientVerifier::builder(Arc::new(client_roots))
-        .build()
-        .map_err(|error| IdentityError::Tls(error.to_string()))?;
-    let config = ServerConfig::builder()
+    let provider = tls_provider();
+    let verifier =
+        WebPkiClientVerifier::builder_with_provider(Arc::new(client_roots), provider.clone())
+            .build()
+            .map_err(|error| IdentityError::Tls(error.to_string()))?;
+    let config = ServerConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|error| IdentityError::Tls(error.to_string()))?
         .with_client_cert_verifier(verifier)
         .with_single_cert(
             vec![CertificateDer::from(server_cert_der.to_vec())],
