@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 0.1.0-beta.5
+
+### Seguridad
+
+- Actualiza el SDK MCP de Rust de 3.4.0 a 3.17.1. Corrige el crecimiento sin límite de la caché de esquemas de herramientas en el servidor HTTP (RUSTSEC-2026-0461).
+- Actualiza las demás dependencias con avisos de RustSec. Se recomienda actualizar todas las betas anteriores. La aprobación firmada de escrituras sigue siendo de un solo uso.
+
 ## 0.1.0-beta.4
 
 ### Seguridad
