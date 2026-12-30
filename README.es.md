@@ -14,12 +14,18 @@ Configura las carpetas en el servidor MCP local de Vör Commander. ChatGPT puede
 
 ## Primer minuto
 
-La beta local se distribuye para Windows 10/11 como `vor-pilot.zip` en
+En Windows 10/11 con PowerShell 5.1 o posterior, descarga
+`VorCommanderPilot-0.1.0-beta.4-win-x64.zip` desde
 [GitHub Releases](https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.4).
-Necesitas PowerShell 5.1 o posterior; no hace falta instalar Rust ni MSVC para
-usar el paquete publicado. Descarga también el fichero `.sha256`, verifica el
-paquete antes de ejecutarlo y sigue la guía paso a paso de
-[`docs/PILOT_INSTALLER_README.md`](docs/PILOT_INSTALLER_README.md).
+Solo necesitas Rust y MSVC para compilar el código fuente. Ejecuta esta orden en la carpeta de descargas.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\VorCommanderPilot-0.1.0-beta.4-win-x64.zip | Select-Object -ExpandProperty Hash
+```
+
+Compara el resultado con el SHA-256 publicado en las notas de la versión.
+Esta beta no ofrece la huella como descarga separada. Solo si coincide, sigue
+desde el paso 2 de **Verify and install** en la [guía de instalación](docs/PILOT_INSTALLER_README.md).
 
 ## Cómo funciona
 
