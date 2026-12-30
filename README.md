@@ -1,24 +1,26 @@
-# Vör Commander
+<picture><source media="(prefers-color-scheme: light)" srcset="./assets/hero-dia.svg"><img src="./assets/hero-noche.svg" width="100%" alt="Vör Commander · A gate with a glowing seal"></picture>
 
-Vör Commander is a local MCP gateway and device agent for Windows that gives AI assistants controlled access to your filesystem, Git, processes and a bounded terminal on your machine. The local core is written in Rust and published as open source.
+[Español](./README.es.md) · [Install the Windows beta ↓](#quick-start)
 
-All the code in this repository (device agent, core crates, MCP gateway, relay, control plane and billing integration) is open source under MPL-2.0. The hosted service operated by Brier Studios is a separate offering; the code it runs is the code you see here.
+**Give your AI assistant access to selected Windows folders.**
 
-- Project: https://vorcommander.app
-- Repository: https://github.com/BrierAinz/vor-commander
-- Contact: contact@brierstudios.com
-- License: MPL-2.0 (see `LICENSE`)
-- Trademark notice: see `TRADEMARKS.md`
-- OpenSSF Scorecard: [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/BrierAinz/vor-commander/badge)](https://scorecard.dev/viewer/?uri=github.com/BrierAinz/vor-commander)
+Set the folders in Vör Commander’s local MCP gateway. ChatGPT can read files there. The local test below shows how a signed write works once.
 
-## Quick Start / Instalación rápida
+**Private pilot.** [Download the Windows beta](#quick-start) or [check connector availability](#honest-status-private-pilot). ChatGPT access is read-only.
 
-La beta local se distribuye para Windows 10/11 como `vor-pilot.zip` en
-[GitHub Releases](https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.4).
-Necesitas PowerShell 5.1 o posterior; no hace falta instalar Rust ni MSVC para
-usar el paquete publicado. Descarga también el fichero `.sha256`, verifica el
-paquete antes de ejecutarlo y sigue la guía paso a paso de
-[`docs/PILOT_INSTALLER_README.md`](docs/PILOT_INSTALLER_README.md).
+<picture><source media="(prefers-color-scheme: light)" srcset="./assets/badges-dia.svg"><img src="./assets/badges-noche.svg" width="100%" alt="Rust · Windows · MPL-2.0"></picture>
+
+<picture><source media="(max-width: 600px)" srcset="./assets/terminal-mobile.png"><img src="./assets/terminal.png" width="100%" alt="Local Rust tests for preparing a write and using a signed approval once"></picture>
+
+[Dispatch tests](crates/vor-dispatch/src/lib.rs) · Preparation leaves the target unchanged. The signed write succeeds once. Replaying it is rejected. This is a local test, not a hosted session.
+
+<picture><source media="(prefers-color-scheme: light)" srcset="./assets/demo-dia.svg"><img src="./assets/demo-noche.svg" width="100%" alt="Prepare a write → sign the exact request → commit once"></picture>
+
+## Why use it?
+
+Inspect the target before a write. A signature for one request cannot authorise a different write. The local audit log records the decision.
+
+## Quick start
 
 The local beta is distributed for Windows 10/11 as `vor-pilot.zip` on
 [GitHub Releases](https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.4).
@@ -26,9 +28,13 @@ It requires PowerShell 5.1 or later; Rust and MSVC are only needed when building
 from source. Download the matching `.sha256` file, verify the package, and then
 follow [`docs/PILOT_INSTALLER_README.md`](docs/PILOT_INSTALLER_README.md).
 
+<picture><source media="(prefers-color-scheme: light)" srcset="./assets/divider-dia.svg"><img src="./assets/divider-noche.svg" width="100%" alt=""></picture>
+
+<p><picture><source media="(prefers-color-scheme: light)" srcset="./assets/flow-dia.svg"><img src="./assets/flow-noche.svg" width="100%" alt="Prepare a write → sign once → commit"></picture></p>
+
 ## What it is
 
-Vör Commander is a local MCP server plus a device agent that runs on a Windows PC. Through MCP it exposes controlled tools to AI assistants (Claude, ChatGPT, Cursor, VS Code) so they can read files, inspect Git, list processes, run a bounded terminal and, with a signed approval, write files or execute commands.
+Vör Commander is a local MCP server plus a device agent that runs on a Windows PC. Depending on connector and policy, an assistant can read files, inspect Git, list processes, run a bounded terminal and, with a signed approval, write files or execute commands.
 
 A signed approval is an Ed25519 signature over the exact request digest (action, target, policy, required capability, expiry, nonce). Each approval is one-shot: replaying it returns `approval_replayed`.
 
@@ -41,6 +47,17 @@ A signed approval is an Ed25519 signature over the exact request digest (action,
 - **Replay protection.** Every approval is consumed once and that consumption is persisted.
 
 Application policy is a guardrail, not a sandbox. Security claims about containment require OS-enforced process/token/ACL boundaries and adversarial testing; the project makes no claim that such containment already exists.
+
+## Architecture
+
+<p><picture><source media="(prefers-color-scheme: light)" srcset="./assets/architecture-dia.svg"><img src="./assets/architecture-noche.svg" width="100%" alt="Client → MCP gateway → tunnel → Windows agent → files, terminal, browser, processes and Git"></picture></p>
+
+1. Claude connects through OAuth with PKCE. ChatGPT has a validated read-only connector. Cursor and VS Code are in pilot.
+2. The MCP gateway authenticates the client, scopes the session and exposes only controlled tools.
+3. The private tunnel uses outbound gRPC with mTLS, with WSS as a fallback.
+4. The Windows device agent checks policy again and confines operations to authorised folders. Policy governs file, terminal, browser, process and Git requests.
+
+Cross-cutting rails run alongside every step: **approvals** (signed, one-shot) and **audit** (hash-chained, append-only, signed checkpoints).
 
 ## Honest status (private pilot)
 
@@ -64,7 +81,9 @@ The project is in a **private pilot** on Windows. The website distinguishes what
 - `read_file` by byte ranges.
 - Connector wiring for Cursor and VS Code from the local installer.
 
-**Coming soon:**
+### Roadmap
+
+Planned work, with no release date implied
 
 - Policy-based auto-approval for low-risk operations inside allowed folders (destructive operations still require a signed approval).
 - Local stdio adapter for Claude Desktop.
@@ -74,40 +93,7 @@ The project is in a **private pilot** on Windows. The website distinguishes what
 
 - Generic RDP/VNC, keylogging, indiscriminate capture, password/cookie/token extraction, UAC bypass, auto-publish, unattended purchases, or remote execution without identity and traceability.
 
-## Architecture
-
-```text
-+--------------------+
-|  AI assistant      |   Claude (remote connector, OAuth + PKCE)
-|  (Claude, ChatGPT, |   ChatGPT (read-only connector, validated)
-|   Cursor, VS Code) |   Cursor / VS Code (in the pilot)
-+--------------------+
-           |
-           v
-+--------------------+
-|  MCP Gateway       |   authenticates, scopes the session,
-|                    |   exposes only controlled tools
-+--------------------+
-           |
-           v
-+--------------------+
-|  Private tunnel    |   outbound gRPC + mTLS
-|                    |   (WSS as fallback)
-+--------------------+
-           |
-           v
-+--------------------+
-|  Device Agent      |   re-evaluates policy locally,
-|  on your Windows   |   confines paths, executes only
-|  PC                |   inside authorised folders
-+--------------------+
-           |
-   +-------+-------+-------+
-   |       |       |       |
- files  terminal  browser  (process, git)
-```
-
-Cross-cutting rails run alongside every step: **approvals** (signed, one-shot) and **audit** (hash-chained, append-only, signed checkpoints).
+<picture><source media="(prefers-color-scheme: light)" srcset="./assets/divider-dia.svg"><img src="./assets/divider-noche.svg" width="100%" alt=""></picture>
 
 ## MCP tools
 
@@ -130,14 +116,14 @@ Mutation, requires signed approval:
 `prepare_terminal` also executes exact policy safe-list entries without a signature. The executable must match a configured canonical absolute `safe_executable_paths` entry; `PATH` is not trusted. Matching uses the complete structured argument vector and never parses or prefix-matches shell text. `mode: strict` disables this exception. Adding Cargo build/test commands, npm scripts or pytest is equivalent to authorizing arbitrary project-controlled code. The same cwd confinement, timeout, output budget and audit trail apply, with `approval: "safe-list"`; Git entries additionally use the shared hardened Git configuration.
 - `terminal.poll`, `terminal.cancel` (your own sessions only)
 
-Public read-only exploration:
+Read-only exploration in the pilot:
 
 - `filesystem.list` / `list_directory`
 - `filesystem.search_files` / `search_files`
 - `filesystem.search_content` / `search_content`
 - `filesystem.info` / `file_info`
 
-The four exploration tools are public read-only MCP tools. They share `vor-fs`/`vor-path` containment: configured roots, canonical paths, sensitive-path filtering, reparse-point rejection and Windows 8.3 handling. Device ceilings bound listing depth/results, search duration, content matches and bytes read per file; callers may request smaller limits but cannot enlarge them.
+The source exposes four read-only MCP tools. Hosted availability is limited to the pilot. They share `vor-fs`/`vor-path` containment: configured roots, canonical paths, sensitive-path filtering, reparse-point rejection and Windows 8.3 handling. Device ceilings bound listing depth/results, search duration, content matches and bytes read per file; callers may request smaller limits but cannot enlarge them.
 
 In the pilot (source-only, not a public live capability yet):
 
@@ -181,23 +167,22 @@ scripts/     # installer, CI helpers, packaging
 - Report vulnerabilities in private: see `SECURITY.md`.
 - Threat model and required mitigations: see `docs/THREAT_MODEL.md`.
 
-## License and trademark
-
-- Code is licensed under **MPL-2.0** unless otherwise noted. See `LICENSE`.
-- "Vör Commander" and the Vör Commander logo are trademarks of Brier Studios. The MPL-2.0 license covers the code, not the mark. See `TRADEMARKS.md` for permitted and non-permitted uses.
-
 ## Contributing
 
 Contributions are welcome. See `CONTRIBUTING.md` for the process, coding style and the Developer Certificate of Origin (DCO) requirement.
 
 ---
 
-## Resumen en español
+All the code in this repository (device agent, core crates, MCP gateway, relay, control plane and billing integration) is open source under MPL-2.0. The hosted service operated by Brier Studios is a separate offering; the code it runs is the code you see here.
 
-Vör Commander es un agente local para Windows con gateway MCP, escrito en Rust. Permite que asistentes de IA (Claude, ChatGPT, Cursor, VS Code) accedan de forma controlada a ficheros, git, procesos y un terminal acotado dentro de las carpetas que tu autorices.
+- Project: https://vorcommander.app
+- Repository: https://github.com/BrierAinz/vor-commander
+- Contact: contact@brierstudios.com
+- License: MPL-2.0 (see `LICENSE`)
+- Trademark notice: see `TRADEMARKS.md`
+- OpenSSF Scorecard: [View assessment](https://scorecard.dev/viewer/?uri=github.com/BrierAinz/vor-commander)
 
-Lo que lo distingue: aprobaciones firmadas con Ed25519 ligadas a la peticion exacta y de un solo uso (sin atajos `approved=true`), auditoria encadenada por hash a prueba de manipulacion, transporte privado por tunel mTLS saliente sin abrir puertos en tu PC, y rutas confinadas a tus carpetas raiz (se rechazan `..` y los junctions o enlaces simbolicos de Windows).
+## License and trademark
 
-Estado honesto: el proyecto esta en un **piloto privado**. La web distingue entre lo que esta disponible hoy, lo que esta "en el piloto" y lo que es "proximamente"; el repositorio refleja exactamente esas etiquetas. Un PASS local no equivale a certificacion en produccion.
-
-Para compilar se necesita Rust 1.96 y el toolchain MSVC en Windows. Basta con `cargo build --workspace` y `cargo test --workspace`. El codigo se distribuye bajo MPL-2.0; la marca "Vör Commander" pertenece a Brier Studios y se rige por `TRADEMARKS.md`.
+- Code is licensed under **MPL-2.0** unless otherwise noted. See `LICENSE`.
+- "Vör Commander" and the Vör Commander logo are trademarks of Brier Studios. The MPL-2.0 license covers the code, not the mark. See `TRADEMARKS.md` for permitted and non-permitted uses.
