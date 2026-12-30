@@ -47,6 +47,12 @@ jobs:
       - name: Check Rust formatting
         run: cargo fmt --all -- --check
 
+      - name: Check rustls provider
+        run: python tests/check_tls_provider.py
+
+      - name: Parse installer scripts
+        run: Get-ChildItem scripts/installer/*.ps1 | ForEach-Object { [void][scriptblock]::Create((Get-Content -Raw -LiteralPath $_.FullName)) }
+
       - name: Lint Rust workspace
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
