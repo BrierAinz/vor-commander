@@ -22,11 +22,15 @@ Inspect the target before a write. A signature for one request cannot authorise 
 
 ## Quick start
 
-The local beta is distributed for Windows 10/11 as `vor-pilot.zip` on
-[GitHub Releases](https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.4).
-It requires PowerShell 5.1 or later; Rust and MSVC are only needed when building
-from source. Download the matching `.sha256` file, verify the package, and then
-follow [`docs/PILOT_INSTALLER_README.md`](docs/PILOT_INSTALLER_README.md).
+On Windows 10/11 with PowerShell 5.1 or later, download `VorCommanderPilot-0.1.0-beta.5-win-x64.zip`
+and its `.sha256` file from [GitHub Releases](https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.5).
+Rust and MSVC are only needed to build from source. Run this command in the download folder.
+
+```powershell
+(Get-FileHash -Algorithm SHA256 .\VorCommanderPilot-0.1.0-beta.5-win-x64.zip).Hash -eq (Get-Content .\VorCommanderPilot-0.1.0-beta.5-win-x64.zip.sha256).Split()[0]
+```
+
+It must print `True`. Then extract the ZIP and follow the [installer guide](docs/PILOT_INSTALLER_README.md).
 
 <picture><source media="(prefers-color-scheme: light)" srcset="./assets/divider-dia.svg"><img src="./assets/divider-noche.svg" width="100%" alt=""></picture>
 

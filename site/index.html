@@ -64,7 +64,7 @@
           <a class="btn btn-primary" href="https://github.com/BrierAinz/vor-commander/releases">Descargar</a>
           <a class="btn btn-ghost" href="#lista-espera">Lista de espera del acceso remoto</a>
         </div>
-        <p class="hero-note">Ya puedes <a href="https://github.com/BrierAinz/vor-commander/releases/download/v0.1.0-beta.4/VorCommanderPilot-0.1.0-beta.4-win-x64.zip">descargar el ZIP de v0.1.0-beta.4</a> o <a href="https://github.com/BrierAinz/vor-commander#readme">compilarlo desde el código</a>.</p>
+        <p class="hero-note">Ya puedes <a href="https://github.com/BrierAinz/vor-commander/releases/download/v0.1.0-beta.5/VorCommanderPilot-0.1.0-beta.5-win-x64.zip">descargar el ZIP de v0.1.0-beta.5</a> o <a href="https://github.com/BrierAinz/vor-commander#readme">compilarlo desde el código</a>.</p>
         <ul class="clients" aria-label="Asistentes compatibles">
           <li>Claude <small>(conector remoto, con lista de espera)</small></li>
           <li>ChatGPT <small>(conector de solo lectura, validado)</small></li>
@@ -319,13 +319,14 @@
           <p class="lead">Un paquete ZIP por usuario, sin servicio de Windows, sin permisos de administrador y sin tocar el firewall. El gateway local escucha solo en loopback.</p>
         </div>
         <div class="callout" role="note">
-          <p><strong>Ya disponible: <a href="https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.4">v0.1.0-beta.4</a></strong> en GitHub Releases. Los binarios aún no están firmados con Authenticode: comprueba el SHA-256 publicado antes de ejecutar, o compílalo tú desde el código siguiendo el <a href="https://github.com/BrierAinz/vor-commander#readme">README</a>. Es una beta: los pasos pueden cambiar.</p>
+          <p><strong>Ya disponible: <a href="https://github.com/BrierAinz/vor-commander/releases/tag/v0.1.0-beta.5">v0.1.0-beta.5</a></strong> en GitHub Releases. Los binarios aún no están firmados con Authenticode: comprueba el SHA-256 publicado antes de ejecutar, o compílalo tú desde el código siguiendo el <a href="https://github.com/BrierAinz/vor-commander#readme">README</a>. Es una beta: los pasos pueden cambiar.</p>
         </div>
         <ol class="steps">
           <li>
             <h3>Verifica el paquete</h3>
-            <p>Compara el ZIP con su fichero <code>.sha256</code>:</p>
-            <pre><code>Get-FileHash -Algorithm SHA256 .\vor-pilot.zip</code></pre>
+            <p>Compara el resultado con esta suma (<a href="https://github.com/BrierAinz/vor-commander/releases/download/v0.1.0-beta.5/VorCommanderPilot-0.1.0-beta.5-win-x64.zip.sha256">.sha256</a>).</p>
+            <p>SHA-256 <code>f764447e920399d765c2b50889a531dd8dda119b6fffbcc1bbb94a4a26841ad4</code></p>
+            <pre><code>Get-FileHash -Algorithm SHA256 .\VorCommanderPilot-0.1.0-beta.5-win-x64.zip</code></pre>
           </li>
           <li>
             <h3>Extrae e instala con tus carpetas</h3>
@@ -368,7 +369,7 @@
             <ul>
               <li>Agente y gateway en tu propio PC, sin cuenta y sin coste.</li>
               <li>Código abierto bajo MPL-2.0 en <a href="https://github.com/BrierAinz/vor-commander">GitHub</a>.</li>
-              <li><a href="https://github.com/BrierAinz/vor-commander/releases/download/v0.1.0-beta.4/VorCommanderPilot-0.1.0-beta.4-win-x64.zip">Descarga el ZIP de v0.1.0-beta.4</a> o <a href="https://github.com/BrierAinz/vor-commander#readme">compílalo desde el código</a>.</li>
+              <li><a href="https://github.com/BrierAinz/vor-commander/releases/download/v0.1.0-beta.5/VorCommanderPilot-0.1.0-beta.5-win-x64.zip">Descarga el ZIP de v0.1.0-beta.5</a> o <a href="https://github.com/BrierAinz/vor-commander#readme">compílalo desde el código</a>.</li>
             </ul>
             <div class="card-actions">
               <a class="btn btn-primary" href="https://github.com/BrierAinz/vor-commander/releases">Descargar</a>
